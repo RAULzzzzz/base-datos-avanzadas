@@ -1,131 +1,170 @@
-USE NORTHWND;
+USE NORTHWND
+GO
 
-SELECT TOP 0 CategoryID,CategoryName
+/*====================================================
+ CREACION DE TABLAS NUEVAS A PARTIR DE NORTHWND
+====================================================*/
+
+-- crear tabla de categorias vacia con misma estructura
+SELECT TOP 0 CategoryID, CategoryName
 INTO categoriesnew
 FROM Categories
 
+-- agregar PK
 ALTER TABLE categoriesnew
 ADD CONSTRAINT pk_categories_new
-PRIMARY KEY (CategoryId)
+PRIMARY KEY (CategoryID)
 
-SELECT TOP 0 ProductID,ProductName, CategoryId
+
+-- crear tabla de productos vacia
+SELECT TOP 0 ProductID, ProductName, CategoryID
 INTO productsnew
 FROM Products
 
-
+-- PK productos
 ALTER TABLE productsnew
 ADD CONSTRAINT pk_products_new
 PRIMARY KEY (ProductID)
 
+-- FK productos -> categorias
 ALTER TABLE productsnew
-ADD CONSTRAINT fk_products_categories2
-FOREIGN KEY (categoryid)
-REFERENCES categoriesnew (categoryid)
+ADD CONSTRAINT fk_products_categories
+FOREIGN KEY (CategoryID)
+REFERENCES categoriesnew (CategoryID)
 ON DELETE CASCADE
 
-INSERT INTO categoriesnew
+
+/*====================================================
+ INSERTS DE PRUEBA
+====================================================*/
+
+INSERT INTO categoriesnew(CategoryID, CategoryName)
 VALUES
-('C1'),
-('C2'),
-('C3'),
-('C4')
+(1,'C1'),
+(2,'C2'),
+(3,'C3'),
+(4,'C4')
 
-INSERT INTO productsnew
+INSERT INTO productsnew(ProductID, ProductName, CategoryID)
 VALUES
-('P1',1),
-('P2',1),
-('P3',2),
-('P4',2),
-('P5',4),
-('P6',NULL)
+(1,'P1',1),
+(2,'P2',1),
+(3,'P3',2),
+(4,'P4',2),
+(5,'P5',4),
+(6,'P6',NULL)
 
+
+/*====================================================
+ JOINS
+====================================================*/
+
+-- inner join
 SELECT *
-FROM categoriesnew AS c
-INNER JOIN productsnew AS p
-ON p.CategoryID=c.CategoryID
+FROM categoriesnew c
+INNER JOIN productsnew p
+ON p.CategoryID = c.CategoryID
 
+
+-- left join
 SELECT *
-FROM categoriesnew AS c
-LEFT JOIN productsnew AS p
-ON p.CategoryID=c.CategoryID
+FROM categoriesnew c
+LEFT JOIN productsnew p
+ON p.CategoryID = c.CategoryID
 
+
+-- categorias sin productos
 SELECT *
-FROM categoriesnew AS c
-LEFT JOIN productsnew AS p
-ON p.CategoryID=c.CategoryID
-WHERE ProductID is NULL
+FROM categoriesnew c
+LEFT JOIN productsnew p
+ON p.CategoryID = c.CategoryID
+WHERE p.ProductID IS NULL
 
 
+-- right join
 SELECT *
-FROM categoriesnew AS c
-RIGHT JOIN productsnew AS p
-ON p.CategoryID=c.CategoryID
+FROM categoriesnew c
+RIGHT JOIN productsnew p
+ON p.CategoryID = c.CategoryID
 
 
+-- otra forma (productos con o sin categoria)
 SELECT *
-FROM productsnew AS p
-LEFT JOIN categoriesnew AS c
-ON p.CategoryID=c.CategoryID
+FROM productsnew p
+LEFT JOIN categoriesnew c
+ON p.CategoryID = c.CategoryID
 
-SELECT CategoryID AS [Numero],
-	CategoryName AS [Nombre], 
-	[Description] AS[Descripcion]
+
+/*====================================================
+ CREACION DE OTRA TABLA (ejemplo real)
+====================================================*/
+
+SELECT 
+    CategoryID AS Numero,
+    CategoryName AS Nombre,
+    [Description] AS Descripcion
 INTO categories_new
-FROM Categories;
+FROM Categories
 
+-- PK
 ALTER TABLE categories_new
-ADD CONSTRAINT pk_categorias_nuevas
-PRIMARY KEY ([Numero])
+ADD CONSTRAINT pk_categories_new2
+PRIMARY KEY (Numero)
 
-INSERT INTO Categories
-VALUES 
-('Ropa','Ropa',Null),
-('Linea Blanca','Mubles',Null)
+
+/*====================================================
+ INSERT CON VALIDACION
+====================================================*/
 
 INSERT INTO categories_new
-SELECT c.CategoryName,c.Description
-FROM Categories AS c
-LEFT JOIN categories_new AS cn
+SELECT 
+    c.CategoryID,
+    c.CategoryName,
+    c.Description
+FROM Categories c
+LEFT JOIN categories_new cn
 ON c.CategoryID = cn.Numero
 WHERE cn.Numero IS NULL
 
-SELECT c.CategoryName,c.Description
-FROM Categories AS c
-LEFT JOIN categories_new AS cn
-ON c.CategoryID = cn.Numero
-WHERE cn.Numero IS NULL
 
-DELETE  categories_new
+/*====================================================
+ LIMPIEZA Y FORMATO
+====================================================*/
 
+-- eliminar datos
+DELETE FROM categories_new
+
+-- insertar en mayusculas
 INSERT INTO categories_new
 SELECT
-UPPER (c.CategoryName) AS [Categories],
-UPPER(CAST(c.Description AS Varchar)) AS [Descripcion]
-FROM Categories AS c
-LEFT JOIN categories_new AS cn
-ON c.CategoryID=cn.Numero
+    c.CategoryID,
+    UPPER(c.CategoryName),
+    UPPER(CAST(c.Description AS VARCHAR))
+FROM Categories c
+LEFT JOIN categories_new cn
+ON c.CategoryID = cn.Numero
 WHERE cn.Numero IS NULL
 
---Reinicia los identity (Cuando las tablas tienes integridad referencial,
---sino utilizar truncate)
-DBCC CHECKIDENT ('categories_new',RESEED, 0)
 
---El truncate elimina los datos de la tabla al igual que el delete 
---pero solo funciona sino tiene integridad referencial,
---y ademas reinicia los identity
+/*====================================================
+ RESETEAR IDENTITY
+====================================================*/
+
+DBCC CHECKIDENT ('categories_new', RESEED, 0)
+
+
+/*====================================================
+ TRUNCATE (solo si no hay FK)
+====================================================*/
 
 TRUNCATE TABLE categories_new
 
---FULL JOIN
 
-SELECT*
-FROM categories_new AS c
-FULL JOIN
-productsnew AS p
-ON c.Numero=p.CategoryID
+/*====================================================
+ FULL JOIN
+====================================================*/
 
-
-
-
-
-
+SELECT *
+FROM categories_new c
+FULL JOIN productsnew p
+ON c.Numero = p.CategoryID

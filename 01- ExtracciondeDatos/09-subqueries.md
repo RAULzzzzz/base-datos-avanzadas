@@ -2,11 +2,10 @@
 
 Una subconsulta es una consulta anidada dentro de otra consulta que
 permite resolver problemas en varios niveles de informacion.
-
-Dependiendo de donde se coloque y que retorne, cambia su comportamiento.
+Dependiendo de donde se coloque y 
+que retorne cambia su comportamiento.
 
 **Clasificacion**
-
 1. Subconsultas escalares
 2. Subconsultas con IN, ANY, ALL
 3. Subconsultas correlacionadas
@@ -27,8 +26,8 @@ WHERE total =(
 		SELECT MAX (total) FROM pedidos
 );
 ```
-Orden de ejecucion:
-
+Orden de
+ ejecucion:
 1. Se ejecuta la subconsulta
 2. Devuelve 1500
 3. La consulta ocupa ese valor
@@ -38,14 +37,16 @@ Orden de ejecucion:
 ***Instruccion IN
 
 ```
---Seleccionar los pedidos de los clientes que viven en cdmx
+--Seleccionar los pedidos 
+de los clientes que viven en cdmx
 
 --Subconsulta
 SELECT id_cliente
 FROM clientes
 WHERE ciudad = 'CDMX'
 
---Consulta principal
+--Consulta
+ principal
 
 SELECT 
 	p.id_cliente,
@@ -62,7 +63,8 @@ WHERE id_cliente IN (
 	WHERE ciudad = 'CDMX'
 	);
 
---Seleccionar todos aquellos clientes que no han hecho pedidos
+--Seleccionar todos aquellos 
+clientes que no han hecho pedidos
 
 SELECT id_cliente
 FROM pedidos
@@ -88,7 +90,6 @@ WHERE p.id_cliente IS NULL;
 ```sql
 
 valor > ANY (subconsulta)
-
 ```
 Es como decir:
 "Mayor que al menos uno de los valores"

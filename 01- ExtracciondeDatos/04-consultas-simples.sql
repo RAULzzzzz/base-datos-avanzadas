@@ -122,20 +122,13 @@ FROM Customers
 WHERE Country IN ('USA','Germany','France')
 ORDER BY Country;
 
---Seleccionar los nombres de tres categorias especificas
-
 SELECT
 CategoryName
 FROM Categories
 Where CategoryID IN(4,5,7);
-
---Seleccionar los pedidos de tres empleados
-
 SELECT*
 FROM Orders AS [O]
 WHERE EmployeeID IN(9,2,3);
-
---Seleccionar todos los clientes que no sean de Alemania,Mexico y Argentina
 
 SELECT*
 FROM Customers
@@ -162,7 +155,8 @@ SELECT*
 FROM Orders
 WHERE DATEPART (YEAR,OrderDate) BETWEEN 1995 AND 1997;
 
---Seleccionar todos los productos que no tengan precio de entre 10 y 20
+--Seleccionar todos los productos 
+--que no tengan precio de entre 10 y 20
 
 SELECT*
 FROM Products
@@ -171,7 +165,8 @@ WHERE UnitPrice NOT BETWEEN 10 AND 20;
 --Operador LIKE
 --WILDCARDS(%, _, [], [^])
 
---Seleccionar todos los clientes en donde su nombre comience con A
+--Seleccionar
+-- todos los clientes en donde su nombre comience con A
 
 SELECT *
 FROM Customers
@@ -181,36 +176,26 @@ SELECT *
 FROM Customers
 WHERE ContactName LIKE 'An%';
 
---Seleccionar todos los clientes de una ciudad que comiece con L,
--- seguido de cualquier caracter despues nd y que termine con dos caracteres cualesquiera
 
 SELECT *
 FROM Customers
 WHERE City LIKE 'L_nd__';
 
---Seleccionar todos los clientes que su nombre termine con A
 
 SELECT*
 FROM Customers
 WHERE CompanyName LIKE '%A';
 
---Funciones de Aregado
-
---Devolver todos los clientes que en la ciudad contenga
---la letra "l"
 
 SELECT CustomerID,CompanyName,City
 FROM Customers
 WHERE City LIKE '%L%';
 
---Devolver todos los clientes que comiencen con a o comienzan con b
 
 SELECT CustomerID,CompanyName,City
 FROM Customers
 WHERE CompanyName LIKE 'a%' 
 	OR CompanyName LIKE 'b%';
-
---Devolver todos los clientes que comiencen con me y terminen con s
 
 SELECT CustomerID,CompanyName,City
 FROM Customers
@@ -222,49 +207,34 @@ SELECT CustomerID,CompanyName,City
 FROM Customers
 WHERE CompanyName LIKE 'b%s'; 
 
---Devolver todos los clientes que comiencen con a y que tengan tres caracteres de longitud
-
 SELECT CustomerID,CompanyName,City
 FROM Customers
 WHERE CompanyName LIKE 'a__%' ;
-	
---Devolver todos los clientes que tienen r en la segunda pocision
 
 
 SELECT CustomerID,CompanyName,City
 FROM Customers
 WHERE CompanyName LIKE '_R%'; 
 	
---Devolver todos los clientes que contengan a o b o c al inicio
 
 SELECT CustomerID,CompanyName,City
 FROM Customers
 WHERE CompanyName LIKE '[abc]%'; 
-
---Devolver todos los clientes que contengan a o b o c al inicio
-
 SELECT CustomerID,CompanyName,City
 FROM Customers
 WHERE CompanyName LIKE '[^abc]%'; 
 
 SELECT CustomerID,CompanyName,City
 FROM Customers
-WHERE CompanyName LIKE '[a-f]%'; -- De la a a las f
-
---Seleccionar todos los clientes de USA mostrando solo los tres primeros 
-
+WHERE CompanyName LIKE '[a-f]%'; 
 SELECT TOP 3 *
 FROM Customers
 WHERE Country = 'USA' ;
-
---Seleccionar todos los clientes ordenados de forma ascendente por su numero de cliente (OFFSET)
 
 SELECT *
 FROM Customers
 ORDER BY CustomerID ASC
 OFFSET 5 ROWS; 
-
---Seleccionar todos los clientes ordenados de forma ascendente por su numero de cliente (OFFSET y FETCH)
 
 SELECT *
 FROM Customers
