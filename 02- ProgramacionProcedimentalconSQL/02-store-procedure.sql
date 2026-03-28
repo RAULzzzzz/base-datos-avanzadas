@@ -383,3 +383,135 @@ BEGIN CATCH
     PRINT 'Se hizo un ROLLBACK con error'
     PRINT 'ERROR: ' + ERROR_MESSAGE();
 END CATCH;
+
+
+/*=========================================================
+ Procedimiento: registrar venta
+ descripcion: guarda una venta validando datos basicos
+=========================================================*/
+
+CREATE PROCEDURE sp_registrarVenta
+    @IdVenta int,
+    @IdCliente int,
+    @IdProducto int,
+    @Cantidad int
+AS
+begin
+
+    set nocount on;
+
+    begin try
+        begin transaction
+
+        -- validar cliente
+        if not exists (select 1 from Cliente where IdCliente = @IdCliente)
+        begin
+            raiserror('El cliente no existe',16,1)
+            rollback
+            return
+        end
+
+        -- validar producto
+        if not exists (select 1 from Producto where IdProducto = @IdProducto)
+        begin
+            raiserror('El producto no existe',16,1)
+            rollback
+            return
+        end
+
+        -- variables
+        declare @precioActual decimal(10,2)
+        declare @stockActual int
+
+        -- obtener datos
+        select 
+            @precioActual = Precio,
+            @stockActual = Existencia
+        from Producto
+        where IdProducto = @IdProducto
+
+        -- validar stock
+        if(@stockActual < @Cantidad)
+        begin
+            raiserror('No hay suficiente existencia',16,1)
+            rollback
+            return
+        end
+
+        -- insertar venta
+        insert into Venta(IdVenta, Fecha, IdCliente)
+        values(@IdVenta, getdate(), @IdCliente)
+
+        -- insertar detalle
+        insert into DetalleVenta(IdVenta, IdProducto, PrecioVenta, Cantidad)
+        values(@IdVenta, @IdProducto, @precioActual, @Cantidad)
+
+        -- actualizar inventario
+        update Producto
+        set Existencia = Existencia - @Cantidad
+        where IdProducto = @IdProducto
+
+        commit
+
+        print 'venta registrada correctamente'
+
+    end try
+    begin catch
+
+        if @@trancount > 0
+            rollback
+
+        declare @mensaje nvarchar(4000)
+        set @mensaje = error_message()
+
+        raiserror(@mensaje,16,1)
+
+    end catch
+
+end
+go;
+
+
+
+
+
+
+
+CREATE DATABASE db_triggers;
+GO
+
+USE db_triggers;
+
+CREATE TABLE Productos(
+    id INT PRIMARY KEY,
+    nombre VARCHAR(50),
+    precio DECIMAL(10,2)
+);
+GO
+
+CREATE OR ALTER TRIGGER trg_test_insert
+ON Productos 
+AFTER INSERT 
+AS
+BEGIN
+    SELECT * FROM inserted;
+    SELECT * FROM Productos;
+    SELECT * FROM deleted;
+END;
+GO
+INSERT INTO Productos (id,nombre,precio) 
+VALUES (1, 'jamon',200);
+
+INSERT INTO Productos (id,nombre,precio) 
+VALUES (2, 'jamon',100);
+
+INSERT INTO Productos (id,nombre,precio) 
+VALUES (3, 'jamon',200);
+
+INSERT INTO Productos (id,nombre,precio) 
+VALUES (4, 'c0ca',30),
+(5, 'pez',70);
+
+INSERT INTO Productos (id,nombre,precio) 
+VALUES (6, 'atun',50),
+(7, 'atun',340);
