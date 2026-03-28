@@ -29,22 +29,14 @@ SELECT*
 FROM Products;
 GO
 
---Proyeccion de la tabla
-
 SELECT 
   ProductName, UnitsInStock, UnitPrice
 FROM Products;
-
---Alias de columna
-
 SELECT 
   ProductName AS [Nombre del Producto], 
   UnitsInStock AS [Unidades Medida], 
   UnitPrice AS [Precio Unitario]
 FROM Products;
-
---Campo calculado y alias de la tabla
-
 SELECT [Order Details].OrderID AS [Numero de Orden],
 	   Products.ProductID AS [Numero de Producto],
 	   ProductName AS[Nombre de Producto],
@@ -68,24 +60,15 @@ FROM [Order Details] AS od
 INNER JOIN
 Products pr
 ON pr.ProductID= od.ProductID;
-
---Operadores relacionales (<,>,<=,>=,=,!= o <>)
---Mostrar todos los productos mayores a 20
-
 SELECT 
    ProductName AS [Nombre Producto],
    QuantityPerUnit AS [Descripcion],
    UnitPrice AS [Precio]
 FROM Products
 WHERE UnitPrice>20;
-
---Seleccionar todos los clientes que no sean de Mexico
-
 SELECT*
 FROM Customers
 WHERE country <> 'Mexico';
-
---Seleccionar todas aquellas ordenes realizadas en 1997
 SELECT 
 OrderID AS [Numero de Orden],
 OrderDate AS [Fecha de Orden],
@@ -105,9 +88,6 @@ DATENAME (WEEKDAY, OrderDate) AS [Nombre Dia Semana]
 FROM Orders
 WHERE YEAR (OrderDate) = 1997;
 
---Operadores Logicos (AND, OR, NOT)
-
---Seleccionar los productos que tengan precio mayor a 20 y stock mayor a 30
 
 SELECT 
 	ProductID AS [Numero de Producto],
@@ -119,24 +99,16 @@ FROM Products
 WHERE UnitPrice > 20
 AND UnitsInStock > 30;
 
---Seleccionar a los clientes de Estados Unidos o Canada
 
 SELECT *
 FROM Customers 
 WHERE Country='usa'
       Or country ='canada';
-
-
---Seleccionar los clientes de Brasil, Rio de Janeiro y que tengan region
-
 SELECT *
 FROM Customers 
 WHERE Country='Brazil'
       AND City ='Rio de Janeiro'
 	  AND Region IS NOT NULL;
-
---Operador IN
---Seleccionar todos los clientes de USA, Alemania y Francia
 
 SELECT*
 FROM Customers
